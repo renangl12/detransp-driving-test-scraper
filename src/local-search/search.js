@@ -130,7 +130,8 @@ function collect(s){
 }
 function tick(){
  if(!initialized)return;
- const s=get();if(!s.running)return;if(!s.authorized)return stop(s,'Search conditions not confirmed.');
+ const s=get();if(!s.running)return;
+ if(/\/dataView\.xhtml$/i.test(path()))return stop(s,'Date Search screen detected. Return to By City.');if(!s.authorized)return stop(s,'Search conditions not confirmed.');
  if(blocked())return stop(s,'Portal protection or error detected. No further attempts.');
  if(s.targetMonth!==currentMonth())return stop(s,'The month has changed. Export results and start a new current-month search.');
  const wait=['placeSelected','verifyOriginal','nextPlace'].includes(s.phase)?LOCAL_DELAY:0;
@@ -202,6 +203,7 @@ function render(s=get()){
  chrome.runtime.sendMessage({type:'search-snapshot',snapshot:snapshot(s)}).catch(()=>{});
 }
 function start(confirmed,replace){
+ if(/\/dataView\.xhtml$/i.test(path()))throw Error('Open By City before starting Local Search.');
  const old=get();if(old.running)throw Error('Search is already running.');
  if(!confirmed)throw Error('Confirm the search conditions before starting.');
  if(blocked())throw Error('Portal protection or error detected. No further attempts.');
@@ -212,6 +214,7 @@ function start(confirmed,replace){
  set(s,'ready','Search started: '+cities[0]);
 }
 function resume(confirmed){
+ if(/\/dataView\.xhtml$/i.test(path()))throw Error('Return to By City before resuming Local Search.');
  const s=get();if(s.running||s.i>=s.limit)throw Error('No paused search to resume.');
  if(s.targetMonth!==currentMonth())throw Error('Search belongs to another month. Export results and start a new search.');
  if(!confirmed)throw Error('Confirm the search conditions before resuming.');
@@ -227,7 +230,7 @@ function resetSearch(){
  priorAlerts=[];const s=initial();s.message='Search reset. Return to the municipality menu to start again.';save(s);render(s);
 }
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
- if(sender.id!==chrome.runtime.id||message.type!=='search-command')return;
+ if(sender.id!==chrome.runtime.id||message.type!=='search-command'||(message.mode&&message.mode!=='local'))return;
  if(!initialized){reply({ok:false,error:'The portal page is still loading.'});return;}
  try{
   switch(message.action){

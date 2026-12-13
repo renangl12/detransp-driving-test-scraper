@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Detran Search - Current Month",
   "version": "1.14.0",
-  "description": "Local Search for practical exam availability in the current month. Date Search is under development. Does not confirm appointments.",
+  "description": "Search practical exam availability by location or date in the current month. Does not confirm appointments.",
   "content_scripts": [
     {
       "matches": [
@@ -10,7 +10,8 @@
       ],
       "js": [
         "shared/config.js",
-        "local-search/search.js"
+        "local-search/search.js",
+        "date-search/search.js"
       ],
       "run_at": "document_idle"
     }
@@ -30,5 +31,5 @@
   "side_panel": {
     "default_path": "ui/panel.html"
   },
-  "version_name": "1.14.0-dev.1"
+  "version_name": "1.14.0-dev.2"
 }

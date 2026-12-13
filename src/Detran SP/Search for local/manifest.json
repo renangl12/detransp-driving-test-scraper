@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Detran Search - Current Month",
+  "version": "1.13.2",
+  "description": "Search available practical exam dates by address in the current month only. Does not confirm appointments.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://operacoes.sp.gov.br/DetranWeb/faces/pages/provaPratica/*"
+      ],
+      "js": [
+        "search.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "tabs"
+  ],
+  "action": {
+    "default_title": "Open Detran Search"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  }
+}

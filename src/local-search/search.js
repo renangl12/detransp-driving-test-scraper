@@ -68,6 +68,7 @@ function log(s,msg){s.log.push({time:new Date().toISOString(),city:s.cities[s.i]
 function set(s,phase,msg){s.phase=phase;s.at=Date.now();s.message=msg;log(s,msg);save(s);render(s);schedule()}
 function stop(s,msg,status='error'){s.running=false;s.status=status;s.message=msg;log(s,msg);save(s);render(s)}
 function back(s){
+ if(!['addresses','calendar','municipalities'].includes(screen()))return stop(s,'Return screen not recognized. No navigation attempted.');
  if(!canNavigate(s))return;
  if(++s.returnSteps>4)return stop(s,'Return navigation did not progress. Partial results preserved.');
  const b=[...document.querySelectorAll('a.btn-voltar')].find(e=>visible(e)&&/^voltar$/i.test(norm(e.textContent)));
@@ -131,7 +132,7 @@ function collect(s){
 function tick(){
  if(!initialized)return;
  const s=get();if(!s.running)return;
- if(/\/dataView\.xhtml$/i.test(path()))return stop(s,'Date Search screen detected. Return to By City.');if(!s.authorized)return stop(s,'Search conditions not confirmed.');
+ if(!s.authorized)return stop(s,'Search conditions not confirmed.');
  if(blocked())return stop(s,'Portal protection or error detected. No further attempts.');
  if(s.targetMonth!==currentMonth())return stop(s,'The month has changed. Export results and start a new current-month search.');
  const wait=['placeSelected','verifyOriginal','nextPlace'].includes(s.phase)?LOCAL_DELAY:0;
@@ -196,14 +197,13 @@ function schedule(){
  setTimeout(()=>{pending=false;try{tick()}catch(e){stop(get(),e.message)}},0);
 }
 function snapshot(s=get()){
- return {...s,screen:screen(),page:path(),currentMonth:currentMonth(),
+ return {...s,searchMode:'local',screen:screen(),page:path(),currentMonth:currentMonth(),
    radios:[...document.querySelectorAll('input[type="radio"]')].map(r=>({id:r.id,name:r.name,visible:visible(r),checked:r.checked,disabled:r.disabled}))};
 }
 function render(s=get()){
  chrome.runtime.sendMessage({type:'search-snapshot',snapshot:snapshot(s)}).catch(()=>{});
 }
 function start(confirmed,replace){
- if(/\/dataView\.xhtml$/i.test(path()))throw Error('Open By City before starting Local Search.');
  const old=get();if(old.running)throw Error('Search is already running.');
  if(!confirmed)throw Error('Confirm the search conditions before starting.');
  if(blocked())throw Error('Portal protection or error detected. No further attempts.');
@@ -214,7 +214,6 @@ function start(confirmed,replace){
  set(s,'ready','Search started: '+cities[0]);
 }
 function resume(confirmed){
- if(/\/dataView\.xhtml$/i.test(path()))throw Error('Return to By City before resuming Local Search.');
  const s=get();if(s.running||s.i>=s.limit)throw Error('No paused search to resume.');
  if(s.targetMonth!==currentMonth())throw Error('Search belongs to another month. Export results and start a new search.');
  if(!confirmed)throw Error('Confirm the search conditions before resuming.');

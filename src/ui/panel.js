@@ -16,7 +16,7 @@ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.classNa
 const heading=make('h2');const status=make('div','status'),dot=make('span','dot'),statusText=make('span');status.append(dot,statusText);
 const track=make('div','track'),fill=make('div','fill');track.append(fill);track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');
 const percent=make('div','muted'),activity=make('div','activity'),stats=make('div','stats'),info=make('div','msg'),notice=make('div','notice');
-const label=make('label'),perm=make('input');perm.type='checkbox';label.append(perm,document.createTextNode(' I confirm that the portal permits automated availability searches and that search navigation does not reserve an appointment.'));
+const label=make('label'),perm=make('input');perm.type='checkbox';const permText=document.createTextNode('');label.append(perm,permText);
 const buttons=make('div','buttons'),results=make('div','results');results.hidden=true;
 root.append(heading,status,track,percent,activity,stats,info,notice,label,buttons,results);
 let tabId=null,state=null,allowed=false,loading=false,busy=false,show=false,signature='',error='',request=0,otherRunning=false;
@@ -36,11 +36,12 @@ const resume=button('Resume',()=>command('resume'),'primary');
 const view=button('View Results',()=>{show=!show;render();});
 function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type}));const a=make('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const csv=button('Export CSV',()=>{if(!state)return;const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=mode==='date'?[['Date','City','Address'],...sorted(state).map(r=>[r.date,r.city,r.address])]:[['City','Address','Earliest Date','Dates','Status'],...sorted(state).map(r=>[r.city,r.address,r.dates[0]||'',r.dates.join(', '),r.status]),...state.cities.slice(state.i).map(c=>[c,'','','','Search not completed'])];download('detran-'+mode+'-'+state.targetMonth+'.csv','\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8');});
-const diag=button('Download Diagnostics',()=>{if(state)download('detran-diagnostics.json',JSON.stringify({phase:state.phase,message:state.message,status:state.status,month:state.targetMonth,currentMonthOnly:true,screen:state.screen,page:state.page,city:mode==='date'?state.currentCity:state.cities[state.i],date:state.currentDate,address:state.places?.[state.j],radios:state.radios,records:state.rows,log:state.log},null,2),'application/json');});
+const diag=button('Download Diagnostics',()=>{if(state)download('detran-diagnostics.json',JSON.stringify({searchMode:mode,phase:state.phase,message:state.message,status:state.status,month:state.targetMonth,currentMonthOnly:true,screen:state.screen,page:state.page,city:mode==='date'?state.currentCity:state.cities[state.i],date:state.currentDate,address:state.places?.[state.j],radios:state.radios,calendarDetails:state.calendarDetails,records:state.rows,log:state.log},null,2),'application/json');});
 const reset=button('Reset Search',()=>{if(confirm('Reset the search? All results, progress and diagnostics will be deleted.'))command('reset');},'reset');
 function render(){
  const s=state||{},running=!!s.running,pct=s.limit?Math.min(100,100*s.i/s.limit):0;
  const st=running?'running':s.status||'idle';
+ permText.textContent=' I confirm that I opened '+(mode==='date'?'By Nearest Date':'By City')+' on the portal, that automated availability searches are permitted, and that search navigation does not reserve an appointment.';
  heading.textContent=(mode==='date'?'Date Search':'Local Search')+' — '+monthLabel(monthNow());
  start.textContent='Start '+(mode==='date'?'Date':'Local')+' Search';
  localTab.disabled=dateTab.disabled=busy;

@@ -1,3 +1,18 @@
+<p align="center">
+    <img src="assets/images/detranlogo.png"
+         alt="Detran-SP Logo"
+         width="250">
+</p>
+
+<h1 align="center">
+    Detran-SP Driving Test Scraper
+</h1>
+
+<p align="center">
+    Independent browser extension for practical
+    driving test appointment discovery.
+</p>
+
 # Detran-SP Driving Test Scraper
 
 A browser extension designed to improve practical driving test appointment discovery across the state of São Paulo, Brazil, through client-side web scraping and browser automation.
